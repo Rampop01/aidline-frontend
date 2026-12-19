@@ -28,12 +28,7 @@ export default function EmbedCampaignError({
           <button type="button" onClick={reset} className="btn btn-primary">
             Try again
           </button>
-          <Link
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary"
-          >
+          <Link href="/" target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
             Open Aidline
           </Link>
         </div>

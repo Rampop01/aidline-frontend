@@ -6,6 +6,8 @@ import { DonatePanel } from '@/components/campaign/DonatePanel';
 import { FundingBar } from '@/components/campaign/FundingBar';
 import { KIND } from '@/components/campaign/kind';
 import { Wordmark } from '@/components/layout/Wordmark';
+import { pageMetadata } from '@/i18n/metadata';
+import { getRequestLocale } from '@/i18n/server';
 import { embedDonateState } from '@/lib/embed';
 import { ApiError, api, type CampaignDetail } from '@/lib/api';
 
@@ -14,10 +16,13 @@ interface Props {
 }
 
 // Embeds are loaded inside third-party pages; keep them out of search results.
-export const metadata: Metadata = {
-  title: 'Campaign embed',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return {
+    ...pageMetadata(locale, 'meta.embedCampaign.title'),
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function EmbedCampaignPage({ params }: Props) {
   const { id } = await params;

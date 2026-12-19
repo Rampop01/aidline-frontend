@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import { config, explorer } from '@/lib/config';
 import { formatAmount } from '@/lib/format';
 
@@ -15,10 +16,14 @@ export function OnChainProofPanel({ apiEscrow, onChainEscrow }: Props) {
 
   return (
     <section className="border-t border-rule pt-5">
-      <p className="kicker">On-chain proof</p>
+      <p className="kicker">
+        <T k="proof.title" />
+      </p>
       <dl className="mt-3 space-y-3 text-sm">
         <div>
-          <dt className="text-ink-muted">Contract</dt>
+          <dt className="text-ink-muted">
+            <T k="proof.contract" />
+          </dt>
           <dd className="mt-1 break-all">
             {config.contractId ? (
               <>
@@ -29,36 +34,42 @@ export function OnChainProofPanel({ apiEscrow, onChainEscrow }: Props) {
                   rel="noreferrer"
                   className="link mt-1 inline-block"
                 >
-                  View contract on Stellar Expert
+                  <T k="proof.viewContract" />
                 </a>
               </>
             ) : (
-              <span className="text-ink-muted">Not configured</span>
+              <span className="text-ink-muted">
+                <T k="proof.notConfigured" />
+              </span>
             )}
           </dd>
         </div>
         <div>
-          <dt className="text-ink-muted">Escrow on contract</dt>
+          <dt className="text-ink-muted">
+            <T k="proof.contractEscrow" />
+          </dt>
           <dd className="figure mt-1 text-ink">
-            {onChainEscrow === null ? 'Unavailable' : formatAmount(onChainEscrow)}
+            {onChainEscrow === null ? <T k="proof.unavailable" /> : formatAmount(onChainEscrow)}
           </dd>
         </div>
         <div>
-          <dt className="text-ink-muted">Indexer escrow</dt>
+          <dt className="text-ink-muted">
+            <T k="proof.indexerEscrow" />
+          </dt>
           <dd className="figure mt-1 text-ink">{formatAmount(apiEscrow)}</dd>
         </div>
       </dl>
       {onChainEscrow === null ? (
         <p role="status" className="mt-3 text-sm text-ink-muted">
-          The contract could not be read. Try again later.
+          <T k="proof.unreadable" />
         </p>
       ) : difference === 0n ? (
         <p role="status" className="mt-3 text-sm text-ink-soft">
-          Matches the indexer.
+          <T k="proof.matches" />
         </p>
       ) : (
         <p role="status" className="mt-3 text-sm text-danger">
-          Does not match the indexer. Difference: {formatAmount(difference)}.
+          <T k="proof.mismatch" vars={{ amount: formatAmount(difference) }} />
         </p>
       )}
     </section>

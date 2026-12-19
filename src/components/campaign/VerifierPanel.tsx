@@ -150,6 +150,8 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
       } catch (err) {
         if (err instanceof ApiError && err.status === 429) {
           const seconds = err.retryAfterSeconds ?? 60;
+          // This runs in the async submit handler, not during render.
+          // eslint-disable-next-line react-hooks/purity
           setRateLimitedUntil(Date.now() + seconds * 1000);
           setUploadError(rateLimitWaitMessage(seconds));
         } else {

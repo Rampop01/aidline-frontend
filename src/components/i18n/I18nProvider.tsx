@@ -11,6 +11,7 @@ import {
 
 import {
   DEFAULT_LOCALE,
+  LOCALE_COOKIE,
   LOCALE_STORAGE_KEY,
   resolveLocale,
   translate,
@@ -79,6 +80,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
     } catch {
       // Storage blocked: the choice still applies until the page reloads.
+    }
+    try {
+      // Lets the server render <html lang> and metadata in the chosen language next time.
+      document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    } catch {
+      // Cookie storage blocked: the page still switches language right away.
     }
     listeners.forEach((listener) => listener());
   }, []);

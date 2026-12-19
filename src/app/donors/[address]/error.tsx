@@ -21,10 +21,9 @@ export default function DonorError({
   return (
     <Container className="pt-20">
       <p className="kicker">Giving history</p>
-      <h1 className="mt-3 text-[2.5rem]">This donor's history could not be loaded</h1>
+      <h1 className="mt-3 text-[2.5rem]">This donor&apos;s history could not be loaded</h1>
       <p className="mt-4">
-        An unexpected error occurred while loading this giving history. Your funds are not
-        affected.
+        An unexpected error occurred while loading this giving history. Your funds are not affected.
       </p>
       {error.digest && (
         <p className="mt-6 text-sm text-ink-muted">

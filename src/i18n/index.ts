@@ -22,6 +22,8 @@ export const INTL_TAG: Record<Locale, string> = {
 };
 
 export const LOCALE_STORAGE_KEY = 'aidline_locale';
+/** Cookie the language switcher writes, so the server can render metadata and <html lang> in it. */
+export const LOCALE_COOKIE = 'aidline_locale';
 
 const catalogs: Record<Locale, Record<MessageKey, string>> = { en, fr, es };
 
@@ -50,6 +52,31 @@ export function resolveLocale(
     if (isLocale(primary)) return primary;
   }
   return DEFAULT_LOCALE;
+}
+
+/**
+ * Picks a supported language from an Accept-Language header, honouring quality values.
+ * Falls back to English when the header is missing or matches nothing.
+ */
+export function localeFromAcceptLanguage(header: string | null | undefined): Locale {
+  if (!header) return DEFAULT_LOCALE;
+  const ranked = header
+    .split(',')
+    .map((part) => {
+      const [tag = '', ...params] = part.trim().split(';');
+      let quality = 1;
+      for (const param of params) {
+        const match = /^q=([0-9.]+)$/.exec(param.trim());
+        if (match) quality = Number(match[1]);
+      }
+      return { tag: tag.trim(), quality: Number.isFinite(quality) ? quality : 0 };
+    })
+    .filter(({ tag, quality }) => tag !== '' && quality > 0)
+    .sort((a, b) => b.quality - a.quality);
+  return resolveLocale(
+    null,
+    ranked.map(({ tag }) => tag),
+  );
 }
 
 function fill(text: string, vars?: MessageVars): string {

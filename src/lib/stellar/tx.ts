@@ -174,6 +174,22 @@ export const aidline = {
     on?: (s: Status) => void,
   ) => invoke<bigint>(verifier, 'approve_milestone', [u64(campaignId), str(proofUri)], sign, on),
 
+  /** Adds the donor's vote, weighted by what they gave, to cancel a campaign.
+   * Returns true when this vote reaches the quorum and cancels it. */
+  voteCancel: (donor: string, campaignId: string, sign: Signer, on?: (s: Status) => void) =>
+    invoke<boolean>(donor, 'vote_cancel', [addr(donor), u64(campaignId)], sign, on),
+
+  withdrawCancelVote: (donor: string, campaignId: string, sign: Signer, on?: (s: Status) => void) =>
+    invoke(donor, 'withdraw_cancel_vote', [addr(donor), u64(campaignId)], sign, on),
+
+  /** Cancels a campaign whose cancel votes already meet the quorum. Anyone may call it. */
+  executeVoteCancel: (
+    caller: string,
+    campaignId: string,
+    sign: Signer,
+    on?: (s: Status) => void,
+  ) => invoke(caller, 'execute_vote_cancel', [u64(campaignId)], sign, on),
+
   cancelCampaign: (caller: string, campaignId: string, sign: Signer, on?: (s: Status) => void) =>
     invoke(caller, 'cancel_campaign', [addr(caller), u64(campaignId)], sign, on),
 

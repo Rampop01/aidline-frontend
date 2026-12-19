@@ -72,12 +72,7 @@ export function ReleaseFeed({ releases }: { releases: Release[] | null }) {
               </div>
             </div>
             {image ? (
-              <a
-                href={image.url}
-                target="_blank"
-                rel="noreferrer"
-                className="hidden md:block"
-              >
+              <a href={image.url} target="_blank" rel="noreferrer" className="hidden md:block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={image.thumbnailUrl ?? image.url}

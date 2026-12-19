@@ -10,6 +10,7 @@ import {
   getBondRequirement,
   getBondWithdrawDelay,
   getVerifierBond,
+  isContractPaused,
   type VerifierBond,
 } from '../src/lib/stellar/balance';
 import { useTx } from '../src/lib/useTx';
@@ -22,6 +23,9 @@ sb.mock('../src/components/wallet/WalletProvider.tsx');
 sb.mock('../src/lib/stellar/balance.ts');
 sb.mock('../src/lib/useTx.ts');
 sb.mock('../src/lib/verifierQueue.ts', { spy: true });
+// Keep pure helpers such as donorPosition intact while panel decorators fake reads.
+sb.mock('../src/lib/api.ts', { spy: true });
+sb.mock('../src/lib/stellar/tx.ts');
 
 const TEST_ADDRESS = 'GVERIFIER1234567890ABCDEF1234567890ABCDEF1234567890A';
 
@@ -106,6 +110,7 @@ interface VerifierQueueParameters {
 }
 
 const preview: Preview = {
+  initialGlobals: { theme: 'light' },
   parameters: {
     controls: {
       matchers: {
@@ -155,6 +160,7 @@ const preview: Preview = {
       mocked(getBondRequirement).mockResolvedValue(BigInt(bondParameters.requirement));
       mocked(getBondWithdrawDelay).mockResolvedValue(bondParameters.withdrawDelay);
       mocked(getVerifierBond).mockResolvedValue(bondParameters.bond);
+      mocked(isContractPaused).mockResolvedValue(false);
       if (queueParameters.error) {
         mocked(fetchActiveCampaigns).mockRejectedValue(
           new Error('The Aidline API is not responding.'),

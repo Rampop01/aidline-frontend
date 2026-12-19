@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { useWallet } from '@/components/wallet/WalletProvider';
 import { api, ApiError } from '@/lib/api';
 import { applicationErrors, type ApplicationField } from '@/lib/applicationErrors';
@@ -30,6 +31,7 @@ export function VerifierApplicationForm({
 }: {
   registeredAddresses?: string[] | null;
 }) {
+  const { t } = useI18n();
   const { address, state: wallet, connect } = useWallet();
   const [orgName, setOrgName] = useState('');
   const [country, setCountry] = useState('');
@@ -42,9 +44,9 @@ export function VerifierApplicationForm({
   if (wallet.status !== 'connected' || !address) {
     return (
       <div className="border-y border-rule py-6">
-        <p>Applications are tied to the wallet you will verify with.</p>
+        <p>{t('verifierForm.walletTie')}</p>
         <button type="button" className="btn btn-primary mt-4" onClick={() => void connect()}>
-          Connect wallet to apply
+          {t('verifierForm.connect')}
         </button>
       </div>
     );
@@ -53,10 +55,9 @@ export function VerifierApplicationForm({
   if (registeredAddresses?.includes(address)) {
     return (
       <div role="status" className="border-l-2 border-ink pl-4">
-        <p className="font-medium text-ink">This wallet is already a registered verifier</p>
+        <p className="font-medium text-ink">{t('verifierForm.registeredTitle')}</p>
         <p className="mt-1">
-          {shortAddress(address, 6)} is in the list above, so there is nothing to apply for. To
-          verify with a different organisation, connect that organisation&rsquo;s wallet.
+          {t('verifierForm.registeredBody', { address: shortAddress(address, 6) })}
         </p>
       </div>
     );
@@ -65,11 +66,8 @@ export function VerifierApplicationForm({
   if (status === 'sent') {
     return (
       <div role="status" className="border-l-2 border-ink pl-4">
-        <p className="font-medium text-ink">Application received</p>
-        <p className="mt-1">
-          We will review {orgName} and register your wallet on chain once approved. Your profile
-          appears in the list above as soon as that happens.
-        </p>
+        <p className="font-medium text-ink">{t('verifierForm.receivedTitle')}</p>
+        <p className="mt-1">{t('verifierForm.receivedBody', { orgName })}</p>
       </div>
     );
   }
@@ -96,13 +94,9 @@ export function VerifierApplicationForm({
           if (err instanceof ApiError && err.issues.length) {
             const { fields, general } = applicationErrors(err.issues);
             setFieldErrors(fields);
-            setError(
-              general.length
-                ? general.join(' ')
-                : 'Some answers need fixing. See the messages under each field.',
-            );
+            setError(general.length ? general.join(' ') : t('verifierForm.fixAnswers'));
           } else {
-            setError('The application could not be sent. Try again in a moment.');
+            setError(t('verifierForm.sendError'));
           }
         }
       }}
@@ -110,7 +104,7 @@ export function VerifierApplicationForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="org">
-            Organisation
+            {t('verifierForm.org')}
           </label>
           <input
             id="org"
@@ -125,7 +119,7 @@ export function VerifierApplicationForm({
         </div>
         <div>
           <label className="label" htmlFor="country">
-            Country
+            {t('verifierForm.country')}
           </label>
           <input
             id="country"
@@ -141,7 +135,8 @@ export function VerifierApplicationForm({
       </div>
       <div>
         <label className="label" htmlFor="website">
-          Website <span className="font-normal text-ink-muted">(optional)</span>
+          {t('verifierForm.website')}{' '}
+          <span className="font-normal text-ink-muted">{t('verifierForm.optional')}</span>
         </label>
         <input
           id="website"
@@ -156,7 +151,7 @@ export function VerifierApplicationForm({
       </div>
       <div>
         <label className="label" htmlFor="about">
-          How you verify work on the ground
+          {t('verifierForm.about')}
         </label>
         <textarea
           id="about"
@@ -170,7 +165,7 @@ export function VerifierApplicationForm({
         <FieldError field="description" message={fieldErrors.description} />
       </div>
       <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Sending' : 'Send application'}
+        {status === 'sending' ? t('verifierForm.sending') : t('verifierForm.send')}
       </button>
       {error && (
         <p role="alert" className="text-danger">

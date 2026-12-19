@@ -20,6 +20,8 @@ import { PledgesList } from '@/components/campaign/PledgesList';
 import { VerifierPanel } from '@/components/campaign/VerifierPanel';
 import { T } from '@/components/i18n/T';
 import { Container } from '@/components/ui/Container';
+import { translate } from '@/i18n';
+import { getRequestLocale } from '@/i18n/server';
 import { api, ApiError, campaignCsvUrl } from '@/lib/api';
 import { getCampaign } from '@/lib/campaignData';
 import { explorer, config } from '@/lib/config';
@@ -45,9 +47,9 @@ async function load(id: string) {
 
 export async function generateMetadata(props: PageProps<'/campaigns/[id]'>): Promise<Metadata> {
   const { id } = await props.params;
-  const c = await safe(() => getCampaign(id));
+  const [locale, c] = await Promise.all([getRequestLocale(), safe(() => getCampaign(id))]);
   return {
-    title: c?.metadata?.title ?? `Campaign #${id}`,
+    title: c?.metadata?.title ?? translate(locale, 'campaign.fallbackTitle', { id }),
     description: c?.metadata?.summary,
     alternates: { canonical: `/campaigns/${id}` },
   };

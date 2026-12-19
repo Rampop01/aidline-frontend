@@ -6,6 +6,8 @@ import { CampaignCard } from '@/components/campaign/CampaignCard';
 import { ReleaseFeed } from '@/components/campaign/ReleaseFeed';
 import { Container } from '@/components/ui/Container';
 import { Notice } from '@/components/ui/Notice';
+import { translate } from '@/i18n';
+import { getRequestLocale } from '@/i18n/server';
 import { api, ApiError } from '@/lib/api';
 import { explorer } from '@/lib/config';
 import { formatAmount, shortAddress } from '@/lib/format';
@@ -22,12 +24,17 @@ export async function generateMetadata(
   props: PageProps<'/verifiers/[address]'>,
 ): Promise<Metadata> {
   const { address } = await props.params;
-  const verifier = await safe(() => api.verifier(address));
+  const [locale, verifier] = await Promise.all([
+    getRequestLocale(),
+    safe(() => api.verifier(address)),
+  ]);
   return {
     title: verifier?.orgName
-      ? `${verifier.orgName} — Verifier`
-      : `Verifier ${shortAddress(address, 6)}`,
-    description: verifier?.description ?? 'Aidline verifier profile and verification record.',
+      ? translate(locale, 'meta.verifier.titleNamed', { name: verifier.orgName })
+      : translate(locale, 'meta.verifier.titleFallback', {
+          address: shortAddress(address, 6),
+        }),
+    description: verifier?.description ?? translate(locale, 'meta.verifier.description'),
     alternates: { canonical: `/verifiers/${address}` },
     robots: verifier ? undefined : { index: false },
   };

@@ -22,7 +22,7 @@ const keyPages = [
 describe('automated accessibility checks', () => {
   it('includes a keyboard-accessible skip link and one document language', () => {
     const layout = source('src/app/layout.tsx');
-    expect(layout).toMatch(/<html\s+lang="en"/);
+    expect(layout).toMatch(/<html\s+lang=\{locale\}/);
     expect(layout).toMatch(/href="#main-content"/);
   });
 

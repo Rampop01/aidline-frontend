@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TxStatus } from '@/components/ui/TxStatus';
 import { useWallet } from '@/components/wallet/WalletProvider';
@@ -43,7 +43,12 @@ export function VerifierBondPanel({
 
   const [requirement, setRequirement] = useState<bigint>(() => BigInt(initialRequirement));
   const [withdrawDelay, setWithdrawDelay] = useState<number>(initialWithdrawDelay);
-  const [bond, setBond] = useState<VerifierBond | null>(null);
+  // The bond is stored with the wallet it belongs to, so one account never sees another's.
+  const [loaded, setLoaded] = useState<{ owner: string | null; bond: VerifierBond | null } | null>(
+    null,
+  );
+  const bond = loaded && loaded.owner === address ? loaded.bond : null;
+  const latestLoad = useRef(0);
   const [loadingBond, setLoadingBond] = useState(false);
   const [input, setInput] = useState(() =>
     BigInt(initialRequirement) > 0n ? amountInput(BigInt(initialRequirement)) : '',
@@ -52,23 +57,26 @@ export function VerifierBondPanel({
   const [lastAction, setLastAction] = useState<'register' | 'deregister' | 'withdraw' | null>(null);
 
   const loadState = useCallback(async () => {
+    const load = ++latestLoad.current;
     setLoadingBond(true);
     try {
       const [req, delay, b] = await Promise.all([
-        getBondRequirement().catch(() => requirement),
-        getBondWithdrawDelay().catch(() => withdrawDelay),
+        getBondRequirement().catch(() => null),
+        getBondWithdrawDelay().catch(() => null),
         address ? getVerifierBond(address).catch(() => null) : Promise.resolve(null),
       ]);
-      setRequirement(req);
-      setWithdrawDelay(delay);
-      setBond(b);
-      if (req > 0n && !input) {
-        setInput(amountInput(req));
+      // A newer load (for example after switching wallets) replaces this one.
+      if (load !== latestLoad.current) return;
+      if (req !== null) {
+        setRequirement(req);
+        if (req > 0n) setInput((current) => current || amountInput(req));
       }
+      if (delay !== null) setWithdrawDelay(delay);
+      setLoaded({ owner: address, bond: b });
     } finally {
-      setLoadingBond(false);
+      if (load === latestLoad.current) setLoadingBond(false);
     }
-  }, [address]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [address]);
 
   useEffect(() => {
     void loadState();
