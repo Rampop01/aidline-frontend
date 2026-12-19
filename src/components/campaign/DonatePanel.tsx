@@ -11,11 +11,13 @@ import { isNativeToken, XLM_SAFE_BALANCE_FLOOR } from '@/lib/donationReserve';
 import {
   donateAmountError,
   isOwnPledge,
-  needsPledgeAllowance,
   pledgeLookupValidation,
+  pledgeSubmitAction,
+  readPledgeAllowance,
   readStoredPledgeIds,
   saveStoredPledgeId,
   transactionSuccessMessage,
+  type AllowanceRead,
   type DonateAction,
   type DonateMode,
 } from '@/lib/donatePanel';
@@ -48,19 +50,22 @@ export function DonatePanel({ campaign }: { campaign: CampaignDetail }) {
   const [input, setInput] = useState('50');
   const [lastAmount, setLastAmount] = useState<bigint>(0n);
   const [lastAction, setLastAction] = useState<DonateAction>('donate');
-  const [allowance, setAllowance] = useState<bigint | null>(null);
+  const [allowance, setAllowance] = useState<AllowanceRead>({ status: 'loaded', allowance: null });
   const [pledges, setPledges] = useState<Pledge[]>([]);
   const [lookupId, setLookupId] = useState('');
   const [lookupError, setLookupError] = useState<string | null>(null);
 
   const loadDonorPledgeState = useCallback(async () => {
     if (!address) {
-      setAllowance(null);
+      setAllowance({ status: 'loaded', allowance: null });
       setPledges([]);
       return;
     }
+    const contractId = config.contractId;
     const [allow, ids] = await Promise.all([
-      config.contractId ? tokenAllowance(address, config.contractId).catch(() => null) : null,
+      contractId
+        ? readPledgeAllowance(() => tokenAllowance(address, contractId))
+        : ({ status: 'loaded', allowance: null } satisfies AllowanceRead),
       Promise.resolve(readStoredPledgeIds(campaign.id, address)),
     ]);
     setAllowance(allow);
@@ -89,7 +94,7 @@ export function DonatePanel({ campaign }: { campaign: CampaignDetail }) {
   const amount = parseAmount(input);
   const fiatEstimate = amount ? formatFiat(amount) : null;
   const invalid = donateAmountError({ amount, mode, remaining, balance, native: nativeToken });
-  const needsAllowance = needsPledgeAllowance({ mode, amount, invalid, allowance });
+  const pledgeAction = pledgeSubmitAction({ amount, invalid, allowance });
 
   const cancelPledge = async (pledgeId: string) => {
     if (!address) return;
@@ -174,9 +179,9 @@ export function DonatePanel({ campaign }: { campaign: CampaignDetail }) {
           e.preventDefault();
           if (mode === 'donate') {
             void donate();
-          } else if (needsAllowance) {
+          } else if (pledgeAction === 'approve') {
             void approveForPledge();
-          } else {
+          } else if (pledgeAction === 'pledge') {
             void createPledge();
           }
         }}
@@ -209,7 +214,8 @@ export function DonatePanel({ campaign }: { campaign: CampaignDetail }) {
             allowance={allowance}
             address={address}
             campaignId={campaign.id}
-            needsAllowance={needsAllowance}
+            action={pledgeAction}
+            onRetryAllowance={loadDonorPledgeState}
             busy={busy}
             walletConnected={walletConnected}
             isWrongNetwork={isWrongNetwork}

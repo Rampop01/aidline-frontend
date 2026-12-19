@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { TxStatus } from '@/components/ui/TxStatus';
 import { useWallet } from '@/components/wallet/WalletProvider';
 import type { CampaignDetail } from '@/lib/api';
 import { config } from '@/lib/config';
 import { formatAmount, parseAmount } from '@/lib/format';
+import { poolAfterDeposit, refreshSponsorPool, type SponsorPoolRefresh } from '@/lib/sponsorPool';
 import { getSponsorPool, type SponsorPoolData } from '@/lib/stellar/balance';
 import { aidline } from '@/lib/stellar/tx';
 import { PAUSED_REASON, useContractPaused } from '@/lib/useContractPaused';
@@ -40,6 +41,8 @@ export function SponsorPoolPanel({
   const paused = useContractPaused();
 
   const [pool, setPool] = useState<SponsorPoolData | null>(initialPool);
+  const [poolStale, setPoolStale] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [amountInput, setAmountInput] = useState('100');
   const [ratioInput, setRatioInput] = useState('100');
   const [lastAction, setLastAction] = useState<'deposit' | 'return'>('deposit');
@@ -50,25 +53,40 @@ export function SponsorPoolPanel({
     setPool(initialPool);
   }, [initialPool]);
 
+  /** Applies a refresh read: a stale one keeps the pool on screen and says so. */
+  const applyRefresh = useCallback(
+    (refreshed: SponsorPoolRefresh) => {
+      if (refreshed.status === 'stale') {
+        setPoolStale(true);
+        return;
+      }
+      setPoolStale(false);
+      if (refreshed.pool) {
+        setPool(refreshed.pool);
+      } else if (pool?.sponsor === address) {
+        setPool(null);
+      }
+    },
+    [address, pool?.sponsor],
+  );
+
   useEffect(() => {
     if (!address || !config.contractId) return;
     let cancelled = false;
-    getSponsorPool(campaign.id, address)
-      .then((found) => {
-        if (cancelled) return;
-        if (found) {
-          setPool(found);
-        } else if (pool?.sponsor === address) {
-          setPool(null);
-        }
-      })
-      .catch(() => {
-        // Keep existing pool state if RPC read fails.
-      });
+    void refreshSponsorPool(() => getSponsorPool(campaign.id, address), null).then((refreshed) => {
+      if (!cancelled) applyRefresh(refreshed);
+    });
     return () => {
       cancelled = true;
     };
-  }, [address, campaign.id, pool?.sponsor]);
+  }, [address, campaign.id, applyRefresh]);
+
+  const retryRefresh = async () => {
+    if (!address) return;
+    setRefreshing(true);
+    applyRefresh(await refreshSponsorPool(() => getSponsorPool(campaign.id, address), pool));
+    setRefreshing(false);
+  };
 
   const campaignEnded =
     campaign.status !== 'active' || new Date(campaign.deadline).getTime() <= now;
@@ -111,8 +129,19 @@ export function SponsorPoolPanel({
       async () => (await getSponsorPool(campaign.id, address)) !== null,
     );
     if (result) {
-      const updated = await getSponsorPool(campaign.id, address).catch(() => null);
-      if (updated) setPool(updated);
+      // The deposit is confirmed, so it is the last known pool if the read fails.
+      const deposited = poolAfterDeposit({
+        sponsor: address,
+        campaignId: campaign.id,
+        ratioBps,
+        amount,
+      });
+      const refreshed = await refreshSponsorPool(
+        () => getSponsorPool(campaign.id, address),
+        deposited,
+      );
+      setPool(refreshed.pool ?? deposited);
+      setPoolStale(refreshed.status === 'stale');
       await refreshBalance();
     }
   };
@@ -130,7 +159,7 @@ export function SponsorPoolPanel({
     }
   };
 
-  if (!pool && !canDeposit) return null;
+  if (!pool && !canDeposit && !poolStale) return null;
 
   return (
     <div className="space-y-5">
@@ -138,6 +167,22 @@ export function SponsorPoolPanel({
         <p className="text-xs text-danger" role="status">
           {PAUSED_REASON}
         </p>
+      )}
+      {poolStale && (
+        <div className="text-xs" role="status">
+          <p className="text-danger">
+            The matching pool could not be refreshed from the network.
+            {pool ? ' Showing the last known amounts.' : ''}
+          </p>
+          <button
+            type="button"
+            className="link mt-1"
+            disabled={refreshing}
+            onClick={() => void retryRefresh()}
+          >
+            {refreshing ? 'Refreshing' : 'Refresh pool'}
+          </button>
+        </div>
       )}
       {pool && (
         <div>

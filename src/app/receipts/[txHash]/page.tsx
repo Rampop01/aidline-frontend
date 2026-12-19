@@ -10,6 +10,7 @@ import { translate } from '@/i18n';
 import { getRequestLocale } from '@/i18n/server';
 import { api, ApiError, type DonationReceipt } from '@/lib/api';
 import { formatAmount, formatDate, shortAddress } from '@/lib/format';
+import { receiptCampaignTotals } from '@/lib/receipt';
 import { safe } from '@/lib/safe';
 
 async function loadReceipt(txHash: string): Promise<DonationReceipt> {
@@ -67,9 +68,7 @@ export default async function ReceiptPage(props: PageProps<'/receipts/[txHash]'>
     receipt.campaignStatus ??
     campaign?.status ??
     ('campaignStatus' in receipt ? String(receipt.campaignStatus ?? '') : '');
-  const raised = receipt.raised ?? campaign?.goal ?? receipt.campaign?.goal;
-  const released = receipt.released ?? campaign?.released ?? receipt.campaign?.released;
-  const refunded = receipt.refunded ?? campaign?.refunded ?? receipt.campaign?.refunded ?? '0';
+  const { raised, released, refunded } = receiptCampaignTotals(receipt, campaign);
   const resolvedCampaignId = campaignId ?? campaign?.id;
   const campaignTitle =
     receipt.campaignTitle ??

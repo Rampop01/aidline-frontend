@@ -22,7 +22,6 @@ type RunTx = ReturnType<typeof useTx>['run'];
 export interface SubmitCampaignOptions {
   address: string | null;
   uploading: boolean;
-  uploadError: string | null;
   title: string;
   summary: string;
   description: string;
@@ -58,7 +57,6 @@ export interface SubmitCampaignOptions {
 export async function submitCampaign({
   address,
   uploading,
-  uploadError,
   title,
   summary,
   description,
@@ -83,7 +81,7 @@ export async function submitCampaign({
   router,
 }: SubmitCampaignOptions): Promise<void> {
   setFormError(null);
-  if (!address || uploading || uploadError) return;
+  if (!address || uploading) return;
 
   const validationErrors = collectCampaignErrors({
     title,

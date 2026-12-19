@@ -15,6 +15,7 @@ export function CoverUpload({
   coverPreview,
   uploading,
   uploadError,
+  showImageUrlOption,
   errors,
   onChooseCover,
   onImageUrlChange,
@@ -25,6 +26,7 @@ export function CoverUpload({
   coverPreview: string | null;
   uploading: boolean;
   uploadError: string | null;
+  showImageUrlOption: boolean;
   errors: Record<string, string>;
   onChooseCover: (file: File | null) => void;
   onImageUrlChange: (value: string) => void;
@@ -69,7 +71,7 @@ export function CoverUpload({
           className="h-20 w-32 border border-rule"
         />
       </div>
-      <details className="mt-3">
+      <details className="mt-3" open={showImageUrlOption || undefined}>
         <summary className="link text-sm">Use an image URL instead</summary>
         <div className="mt-2">
           <label className="sr-only" htmlFor="imageUrl">

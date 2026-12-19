@@ -28,6 +28,7 @@ export function StoryFieldset({
   coverPreview,
   uploading,
   uploadError,
+  showImageUrlOption,
   errors,
   onFieldChange,
   onChooseCover,
@@ -47,6 +48,7 @@ export function StoryFieldset({
   coverPreview: string | null;
   uploading: boolean;
   uploadError: string | null;
+  showImageUrlOption: boolean;
   errors: Record<string, string>;
   onFieldChange: (field: StoryField, value: string) => void;
   onChooseCover: (file: File | null) => void;
@@ -173,6 +175,7 @@ export function StoryFieldset({
         coverPreview={coverPreview}
         uploading={uploading}
         uploadError={uploadError}
+        showImageUrlOption={showImageUrlOption}
         errors={errors}
         onChooseCover={onChooseCover}
         onImageUrlChange={onImageUrlChange}

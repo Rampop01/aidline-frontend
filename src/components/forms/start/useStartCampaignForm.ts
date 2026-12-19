@@ -143,7 +143,6 @@ export function useStartCampaignForm({
     submitCampaign({
       address,
       uploading: cover.uploading,
-      uploadError: cover.uploadError,
       title,
       summary,
       description,

@@ -87,6 +87,7 @@ export function CreateCampaignForm({
         coverPreview={form.cover.coverPreview}
         uploading={form.cover.uploading}
         uploadError={form.cover.uploadError}
+        showImageUrlOption={form.cover.showImageUrlOption}
         errors={form.errors}
         onFieldChange={form.changeStoryField}
         onChooseCover={form.cover.chooseCover}
@@ -121,7 +122,6 @@ export function CreateCampaignForm({
         walletConnected={form.wallet.status === 'connected'}
         busy={form.busy}
         uploading={form.cover.uploading}
-        uploadError={form.cover.uploadError}
         rateLimited={form.cover.rateLimited}
         goal={form.goal}
         formError={form.formError}

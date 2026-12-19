@@ -1,5 +1,6 @@
 'use client';
 
+import type { AllowanceRead, PledgeSubmitAction } from '@/lib/donatePanel';
 import { formatAmount, shortAddress } from '@/lib/format';
 
 import { DonateAmountInput } from './DonateAmountInput';
@@ -15,7 +16,8 @@ export function PledgeFlow({
   allowance,
   address,
   campaignId,
-  needsAllowance,
+  action,
+  onRetryAllowance,
   busy,
   walletConnected,
   isWrongNetwork,
@@ -28,10 +30,11 @@ export function PledgeFlow({
   restInput: string;
   restLabel: string;
   amount: bigint | null;
-  allowance: bigint | null;
+  allowance: AllowanceRead;
   address: string | null;
   campaignId: string;
-  needsAllowance: boolean;
+  action: PledgeSubmitAction;
+  onRetryAllowance: () => Promise<void>;
   busy: boolean;
   walletConnected: boolean;
   isWrongNetwork: boolean;
@@ -73,16 +76,39 @@ export function PledgeFlow({
         <p className="text-[0.75rem]">
           The campaign that receives funds from your pledge as milestones are verified.
         </p>
-        {allowance !== null && (
+        {allowance.status === 'loaded' && allowance.allowance !== null && (
           <div className="flex justify-between gap-2 pt-1">
             <dt>Current token allowance</dt>
-            <dd className="figure text-ink">{formatAmount(allowance)}</dd>
+            <dd className="figure text-ink">{formatAmount(allowance.allowance)}</dd>
+          </div>
+        )}
+        {allowance.status === 'failed' && (
+          <div className="flex justify-between gap-2 pt-1">
+            <dt>Current token allowance</dt>
+            <dd className="text-ink">Unknown</dd>
           </div>
         )}
       </dl>
 
+      {allowance.status === 'failed' && (
+        <div className="mt-3 text-xs" role="status">
+          <p className="text-danger">
+            Your token allowance could not be read, so Aidline cannot tell whether you need to
+            approve again. Check it before pledging so you do not pay for a second approval.
+          </p>
+          <button
+            type="button"
+            className="link mt-1"
+            disabled={busy}
+            onClick={() => void onRetryAllowance()}
+          >
+            Check allowance again
+          </button>
+        </div>
+      )}
+
       {walletConnected ? (
-        needsAllowance ? (
+        action === 'approve' ? (
           <button
             type="submit"
             className="btn btn-primary mt-5 w-full"
@@ -94,7 +120,7 @@ export function PledgeFlow({
           <button
             type="submit"
             className="btn btn-primary mt-5 w-full"
-            disabled={busy || Boolean(invalid) || isWrongNetwork}
+            disabled={busy || Boolean(invalid) || isWrongNetwork || action === 'check-allowance'}
           >
             {amount && !invalid ? `Create pledge (${formatAmount(amount)})` : 'Create pledge'}
           </button>

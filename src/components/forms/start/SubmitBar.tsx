@@ -8,7 +8,6 @@ export function SubmitBar({
   walletConnected,
   busy,
   uploading,
-  uploadError,
   rateLimited,
   goal,
   formError,
@@ -18,7 +17,6 @@ export function SubmitBar({
   walletConnected: boolean;
   busy: boolean;
   uploading: boolean;
-  uploadError: string | null;
   rateLimited: boolean;
   goal: bigint | null;
   formError: string | null;
@@ -31,7 +29,7 @@ export function SubmitBar({
         <button
           type="submit"
           className="btn btn-primary w-full sm:w-auto"
-          disabled={busy || uploading || Boolean(uploadError) || rateLimited}
+          disabled={busy || uploading || rateLimited}
         >
           Create campaign{goal !== null ? ` for ${formatAmount(goal)}` : ''}
         </button>

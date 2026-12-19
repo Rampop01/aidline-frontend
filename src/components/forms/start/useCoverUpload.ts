@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { api, ApiError, rateLimitWaitMessage } from '@/lib/api';
-import { describeError } from '@/lib/stellar/errors';
+import { uploadCoverImage } from '@/lib/coverUpload';
 import { coverFileError } from '@/lib/startCampaignForm';
 
 export function useCoverUpload({
@@ -17,6 +16,8 @@ export function useCoverUpload({
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  // Once an upload fails, the image link option stays open as the way forward.
+  const [showImageUrlOption, setShowImageUrlOption] = useState(false);
   const [rateLimitedUntil, setRateLimitedUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const rateLimited = now < rateLimitedUntil;
@@ -68,25 +69,20 @@ export function useCoverUpload({
     coverPreviewRef.current = previewUrl;
     setCoverPreview(previewUrl);
     setUploading(true);
-    try {
-      const form = new FormData();
-      form.append('file', file);
-      const result = await api.uploadCover(form);
-      const url = result.url ?? result.files?.[0]?.url;
-      if (!url) throw new Error('The upload did not return an image URL.');
-      setImageUrl(url);
+    const result = await uploadCoverImage(file);
+    setUploading(false);
+    if (result.status === 'uploaded') {
+      setImageUrl(result.url);
       clearMetadata();
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 429) {
-        const seconds = err.retryAfterSeconds ?? 60;
-        startRateLimit(seconds);
-        setUploadError(rateLimitWaitMessage(seconds));
-      } else {
-        setUploadError(describeError(err));
-      }
-    } finally {
-      setUploading(false);
+      return;
     }
+    // Drop the file that did not upload, so the campaign can still be created
+    // with an image link or the drawn cover.
+    setCoverFile(null);
+    clearCoverPreview();
+    if (result.rateLimitSeconds !== undefined) startRateLimit(result.rateLimitSeconds);
+    setUploadError(result.message);
+    setShowImageUrlOption(true);
   };
 
   const changeImageUrl = (value: string) => {
@@ -103,6 +99,7 @@ export function useCoverUpload({
     coverFile,
     coverPreview,
     uploadError,
+    showImageUrlOption,
     rateLimited,
     uploading,
     chooseCover,

@@ -9,6 +9,8 @@ import {
   pledgeLookupValidation,
   pledgeStatusLabel,
   pledgeStorageKey,
+  pledgeSubmitAction,
+  readPledgeAllowance,
   readStoredPledgeIds,
   saveStoredPledgeId,
   transactionSuccessMessage,
@@ -218,5 +220,52 @@ describe('pledge helpers', () => {
   it('does not touch storage outside the browser', () => {
     expect(readStoredPledgeIds('1', 'GDONOR')).toEqual([]);
     expect(() => saveStoredPledgeId('1', 'GDONOR', '1')).not.toThrow();
+  });
+});
+
+describe('readPledgeAllowance', () => {
+  it('returns the allowance it read', async () => {
+    await expect(readPledgeAllowance(async () => 25n * ONE)).resolves.toEqual({
+      status: 'loaded',
+      allowance: 25n * ONE,
+    });
+  });
+
+  it('reports a failed RPC read as failed, not as a missing allowance', async () => {
+    const read = vi.fn(async (): Promise<bigint | null> => {
+      throw new Error('fetch failed');
+    });
+    await expect(readPledgeAllowance(read)).resolves.toEqual({ status: 'failed' });
+  });
+});
+
+describe('pledgeSubmitAction', () => {
+  const amount = 50n * ONE;
+
+  it('asks for neither an approval nor a pledge after a failed allowance read', async () => {
+    const allowance = await readPledgeAllowance(async () => {
+      throw new Error('RPC timeout');
+    });
+    expect(pledgeSubmitAction({ amount, invalid: null, allowance })).toBe('check-allowance');
+  });
+
+  it('asks for approval when the read allowance is too small', () => {
+    expect(
+      pledgeSubmitAction({
+        amount,
+        invalid: null,
+        allowance: { status: 'loaded', allowance: 10n * ONE },
+      }),
+    ).toBe('approve');
+  });
+
+  it('creates the pledge when the read allowance covers it', () => {
+    expect(
+      pledgeSubmitAction({
+        amount,
+        invalid: null,
+        allowance: { status: 'loaded', allowance: 80n * ONE },
+      }),
+    ).toBe('pledge');
   });
 });
