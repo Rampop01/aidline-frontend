@@ -4,7 +4,7 @@ export function Notice({
   tone = 'neutral',
   requestId,
 }: {
-  title: string;
+  title: React.ReactNode;
   children?: React.ReactNode;
   tone?: 'neutral' | 'danger';
   requestId?: string | null;
