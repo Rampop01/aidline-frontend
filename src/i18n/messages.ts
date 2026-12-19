@@ -129,11 +129,14 @@ export const en = {
   'verify.unfunded': 'Waiting for enough donations to fund this milestone.',
   'verify.review': 'Review and release',
   'verifiersPage.heading': 'The people who confirm the work before money moves',
-  'verifiersPage.intro': 'Verifiers are independent organisations close to the ground: NGOs, auditors, community groups. Only a verifier can release a milestone, and every release carries their name and evidence.',
-  'verifiersPage.bondIntro': 'Verifiers can lock a token bond on chain as a public stake in their honesty. If a verifier approves false or bad work, that bond can be slashed to hold them accountable.',
+  'verifiersPage.intro':
+    'Verifiers are independent organisations close to the ground: NGOs, auditors, community groups. Only a verifier can release a milestone, and every release carries their name and evidence.',
+  'verifiersPage.bondIntro':
+    'Verifiers can lock a token bond on chain as a public stake in their honesty. If a verifier approves false or bad work, that bond can be slashed to hold them accountable.',
   'verifiersPage.loadFailed': 'Verifiers could not be loaded',
   'verifiersPage.apiDown': 'The Aidline API is not responding.',
-  'verifiersPage.empty': 'No verifiers are registered yet. If your organisation can confirm work on the ground,',
+  'verifiersPage.empty':
+    'No verifiers are registered yet. If your organisation can confirm work on the ground,',
   'verifiersPage.applyBelow': 'apply below',
   'verifiersPage.unnamed': 'Unnamed verifier',
   'verifiersPage.noProfile': 'This verifier has not published a profile yet.',
@@ -145,10 +148,12 @@ export const en = {
   'verifiersPage.bondWithdrawing': 'Bond: {amount} (withdrawing)',
   'verifiersPage.bondKicker': 'Bonded registration',
   'verifiersPage.bondTitle': 'Register with a bond',
-  'verifiersPage.bondBody': 'When a bond requirement is set, you can post the required bond to register immediately without waiting for admin approval, or manage and withdraw an existing bond.',
+  'verifiersPage.bondBody':
+    'When a bond requirement is set, you can post the required bond to register immediately without waiting for admin approval, or manage and withdraw an existing bond.',
   'verifiersPage.applyKicker': 'Apply',
   'verifiersPage.applyTitle': 'Verify campaigns in your region',
-  'verifiersPage.applyBody': 'Tell us about your organisation. After review, the Aidline admin registers your wallet on chain, and campaigns can name you as their verifier.',
+  'verifiersPage.applyBody':
+    'Tell us about your organisation. After review, the Aidline admin registers your wallet on chain, and campaigns can name you as their verifier.',
 };
 
 export type MessageKey = keyof typeof en;
@@ -271,11 +276,14 @@ export const fr: Record<MessageKey, string> = {
   'verify.unfunded': 'En attente de dons suffisants pour financer cette étape.',
   'verify.review': 'Examiner et débloquer',
   'verifiersPage.heading': 'Les personnes qui confirment le travail avant tout versement',
-  'verifiersPage.intro': 'Les vérificateurs sont des organisations indépendantes proches du terrain : ONG, auditeurs, associations locales. Seul un vérificateur peut débloquer une étape, et chaque versement porte son nom et ses preuves.',
-  'verifiersPage.bondIntro': 'Les vérificateurs peuvent bloquer une caution en jetons sur la chaîne pour engager publiquement leur honnêteté. S’ils approuvent un travail faux ou mal fait, cette caution peut être saisie.',
+  'verifiersPage.intro':
+    'Les vérificateurs sont des organisations indépendantes proches du terrain : ONG, auditeurs, associations locales. Seul un vérificateur peut débloquer une étape, et chaque versement porte son nom et ses preuves.',
+  'verifiersPage.bondIntro':
+    'Les vérificateurs peuvent bloquer une caution en jetons sur la chaîne pour engager publiquement leur honnêteté. S’ils approuvent un travail faux ou mal fait, cette caution peut être saisie.',
   'verifiersPage.loadFailed': 'Impossible de charger les vérificateurs',
   'verifiersPage.apiDown': 'L’API Aidline ne répond pas.',
-  'verifiersPage.empty': 'Aucun vérificateur n’est encore inscrit. Si votre organisation peut confirmer des travaux sur le terrain,',
+  'verifiersPage.empty':
+    'Aucun vérificateur n’est encore inscrit. Si votre organisation peut confirmer des travaux sur le terrain,',
   'verifiersPage.applyBelow': 'postulez ci-dessous',
   'verifiersPage.unnamed': 'Vérificateur sans nom',
   'verifiersPage.noProfile': 'Ce vérificateur n’a pas encore publié de profil.',
@@ -287,10 +295,12 @@ export const fr: Record<MessageKey, string> = {
   'verifiersPage.bondWithdrawing': 'Caution : {amount} (retrait en cours)',
   'verifiersPage.bondKicker': 'Inscription avec caution',
   'verifiersPage.bondTitle': 'S’inscrire avec une caution',
-  'verifiersPage.bondBody': 'Lorsqu’une caution est exigée, vous pouvez la déposer pour vous inscrire immédiatement sans attendre l’accord de l’administrateur, ou gérer et retirer une caution existante.',
+  'verifiersPage.bondBody':
+    'Lorsqu’une caution est exigée, vous pouvez la déposer pour vous inscrire immédiatement sans attendre l’accord de l’administrateur, ou gérer et retirer une caution existante.',
   'verifiersPage.applyKicker': 'Candidature',
   'verifiersPage.applyTitle': 'Vérifiez des campagnes dans votre région',
-  'verifiersPage.applyBody': 'Présentez-nous votre organisation. Après examen, l’administrateur Aidline inscrit votre portefeuille sur la chaîne, et les campagnes peuvent vous désigner comme vérificateur.',
+  'verifiersPage.applyBody':
+    'Présentez-nous votre organisation. Après examen, l’administrateur Aidline inscrit votre portefeuille sur la chaîne, et les campagnes peuvent vous désigner comme vérificateur.',
 };
 
 export const es: Record<MessageKey, string> = {
@@ -411,11 +421,14 @@ export const es: Record<MessageKey, string> = {
   'verify.unfunded': 'Esperando donaciones suficientes para financiar este hito.',
   'verify.review': 'Revisar y liberar',
   'verifiersPage.heading': 'Las personas que confirman el trabajo antes de que se mueva el dinero',
-  'verifiersPage.intro': 'Los verificadores son organizaciones independientes cercanas al terreno: ONG, auditores, grupos comunitarios. Solo un verificador puede liberar un hito, y cada pago lleva su nombre y sus pruebas.',
-  'verifiersPage.bondIntro': 'Los verificadores pueden bloquear una fianza en tokens en la cadena como garantía pública de su honestidad. Si aprueban un trabajo falso o deficiente, esa fianza puede confiscarse.',
+  'verifiersPage.intro':
+    'Los verificadores son organizaciones independientes cercanas al terreno: ONG, auditores, grupos comunitarios. Solo un verificador puede liberar un hito, y cada pago lleva su nombre y sus pruebas.',
+  'verifiersPage.bondIntro':
+    'Los verificadores pueden bloquear una fianza en tokens en la cadena como garantía pública de su honestidad. Si aprueban un trabajo falso o deficiente, esa fianza puede confiscarse.',
   'verifiersPage.loadFailed': 'No se pudieron cargar los verificadores',
   'verifiersPage.apiDown': 'La API de Aidline no responde.',
-  'verifiersPage.empty': 'Todavía no hay verificadores registrados. Si su organización puede confirmar trabajos sobre el terreno,',
+  'verifiersPage.empty':
+    'Todavía no hay verificadores registrados. Si su organización puede confirmar trabajos sobre el terreno,',
   'verifiersPage.applyBelow': 'presente su solicitud más abajo',
   'verifiersPage.unnamed': 'Verificador sin nombre',
   'verifiersPage.noProfile': 'Este verificador todavía no ha publicado un perfil.',
@@ -427,8 +440,10 @@ export const es: Record<MessageKey, string> = {
   'verifiersPage.bondWithdrawing': 'Fianza: {amount} (en retirada)',
   'verifiersPage.bondKicker': 'Registro con fianza',
   'verifiersPage.bondTitle': 'Registrarse con una fianza',
-  'verifiersPage.bondBody': 'Cuando se exige una fianza, puede depositarla para registrarse de inmediato sin esperar la aprobación del administrador, o gestionar y retirar una fianza existente.',
+  'verifiersPage.bondBody':
+    'Cuando se exige una fianza, puede depositarla para registrarse de inmediato sin esperar la aprobación del administrador, o gestionar y retirar una fianza existente.',
   'verifiersPage.applyKicker': 'Solicitud',
   'verifiersPage.applyTitle': 'Verifique campañas en su región',
-  'verifiersPage.applyBody': 'Cuéntenos sobre su organización. Tras la revisión, el administrador de Aidline registra su monedero en la cadena y las campañas pueden nombrarle como verificador.',
+  'verifiersPage.applyBody':
+    'Cuéntenos sobre su organización. Tras la revisión, el administrador de Aidline registra su monedero en la cadena y las campañas pueden nombrarle como verificador.',
 };
