@@ -128,6 +128,12 @@ export const en = {
   'verify.funded': 'Funds for this milestone are in escrow.',
   'verify.unfunded': 'Waiting for enough donations to fund this milestone.',
   'verify.review': 'Review and release',
+  'campaignsLoading.heading': 'Every campaign, every payout, in the open',
+  'campaignsLoading.all': 'All',
+  'campaignsLoading.emergency': 'Emergency relief',
+  'campaignsLoading.climate': 'Climate action',
+  'campaignsLoading.loading': 'Loading campaigns',
+  'campaignsLoading.loadingProgress': 'Loading campaigns…',
 };
 
 export type MessageKey = keyof typeof en;
@@ -249,6 +255,12 @@ export const fr: Record<MessageKey, string> = {
   'verify.funded': 'Les fonds de cette étape sont en séquestre.',
   'verify.unfunded': 'En attente de dons suffisants pour financer cette étape.',
   'verify.review': 'Examiner et débloquer',
+  'campaignsLoading.heading': 'Chaque campagne, chaque versement, au grand jour',
+  'campaignsLoading.all': 'Toutes',
+  'campaignsLoading.emergency': 'Aide d’urgence',
+  'campaignsLoading.climate': 'Action climatique',
+  'campaignsLoading.loading': 'Chargement des campagnes',
+  'campaignsLoading.loadingProgress': 'Chargement des campagnes…',
 };
 
 export const es: Record<MessageKey, string> = {
@@ -368,4 +380,10 @@ export const es: Record<MessageKey, string> = {
   'verify.funded': 'Los fondos de este hito están en depósito en garantía.',
   'verify.unfunded': 'Esperando donaciones suficientes para financiar este hito.',
   'verify.review': 'Revisar y liberar',
+  'campaignsLoading.heading': 'Cada campaña, cada pago, a la vista',
+  'campaignsLoading.all': 'Todas',
+  'campaignsLoading.emergency': 'Ayuda de emergencia',
+  'campaignsLoading.climate': 'Acción climática',
+  'campaignsLoading.loading': 'Cargando campañas',
+  'campaignsLoading.loadingProgress': 'Cargando campañas…',
 };
