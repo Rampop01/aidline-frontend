@@ -3,12 +3,17 @@ import Link from 'next/link';
 
 import { Container } from '@/components/ui/Container';
 import { TxLink } from '@/components/ui/TxLink';
+import { pageMetadata } from '@/i18n/metadata';
+import { getRequestLocale } from '@/i18n/server';
 import { api, type AdminInfo } from '@/lib/api';
 import { config, explorer } from '@/lib/config';
 import { formatFeePercent } from '@/lib/donateAmount';
 import { getPlatformFee } from '@/lib/stellar/balance';
 
-export const metadata: Metadata = { title: 'How it works' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return pageMetadata(locale, 'meta.howItWorks.title');
+}
 
 const SECTIONS = [
   {

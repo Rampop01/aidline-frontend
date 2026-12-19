@@ -57,10 +57,7 @@ export function LiveActivityFeed() {
     const activity = readActivity(message);
     if (!activity) return;
     setEvents((current) =>
-      [
-        activity,
-        ...current.filter((event) => event.id !== activity.id),
-      ]
+      [activity, ...current.filter((event) => event.id !== activity.id)]
         .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
         .slice(0, MAX_EVENTS),
     );

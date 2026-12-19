@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import type { CampaignKind, Verifier } from '@/lib/api';
 
 import { DraftNotice } from './start/DraftNotice';
@@ -23,15 +24,15 @@ export function CreateCampaignForm({
   categories?: string[];
   initialValues?: { kind?: CampaignKind; title?: string; location?: string };
 }) {
+  const { t } = useI18n();
   const form = useStartCampaignForm({ verifiers, categories, initialValues });
 
   if (verifiersUnavailable) {
     return (
       <div role="alert" className="border-y border-rule py-6">
-        <p className="font-medium">We could not load the list of verifiers.</p>
+        <p className="font-medium">{t('startForm.verifiersErrorTitle')}</p>
         <p className="mt-1.5 text-[0.9375rem] text-ink-muted">
-          The campaign service is not answering right now, so this form cannot show who is able to
-          verify a campaign. Refresh the page to try again.
+          {t('startForm.verifiersErrorBody')}
         </p>
       </div>
     );
@@ -40,9 +41,9 @@ export function CreateCampaignForm({
   if (verifiers.length === 0) {
     return (
       <p className="border-y border-rule py-6">
-        No verifiers are registered yet, and every campaign needs one.{' '}
+        {t('startForm.noVerifiers')}{' '}
         <Link href="/verifiers" className="link">
-          Apply to become a verifier
+          {t('startForm.applyVerifier')}
         </Link>
         .
       </p>

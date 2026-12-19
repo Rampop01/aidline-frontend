@@ -6,6 +6,8 @@ import { VerifierBondPanel } from '@/components/forms/VerifierBondPanel';
 import { T } from '@/components/i18n/T';
 import { Container } from '@/components/ui/Container';
 import { Notice } from '@/components/ui/Notice';
+import { pageMetadata } from '@/i18n/metadata';
+import { getRequestLocale } from '@/i18n/server';
 import { api } from '@/lib/api';
 import { explorer } from '@/lib/config';
 import { formatAmount, shortAddress } from '@/lib/format';
@@ -18,7 +20,10 @@ import {
 } from '@/lib/stellar/balance';
 import { safeExternalUrl } from '@/lib/url';
 
-export const metadata: Metadata = { title: 'Verifiers' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return pageMetadata(locale, 'meta.verifiers.title');
+}
 
 function VerifierBondLabel({ bond }: { bond: VerifierBond | null }) {
   if (!bond || bond.amount <= 0n || bond.status === 'Withdrawn') {

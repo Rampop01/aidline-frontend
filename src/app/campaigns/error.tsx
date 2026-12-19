@@ -22,8 +22,8 @@ export default function CampaignsError({
       <p className="kicker">Campaigns</p>
       <h1 className="mt-3 text-[2.5rem]">The campaign list could not be loaded</h1>
       <p className="mt-4">
-        An unexpected error occurred while loading campaigns. Your funds are not affected. Try
-        again to keep the filters you already chose.
+        An unexpected error occurred while loading campaigns. Your funds are not affected. Try again
+        to keep the filters you already chose.
       </p>
       {error.digest && (
         <p className="mt-6 text-sm text-ink-muted">

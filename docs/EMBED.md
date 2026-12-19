@@ -19,11 +19,11 @@ Replace `1` with the campaign id. The short form `https://aidline.org/embed/{id}
 
 ## Sizing
 
-| | |
-| --- | --- |
+|                   |                                      |
+| ----------------- | ------------------------------------ |
 | Recommended width | `360px`–`400px` (snippet uses `380`) |
-| Minimum height | `440px` (snippet uses `460`) |
-| Border | none (`border: 0`) |
+| Minimum height    | `440px` (snippet uses `460`)         |
+| Border            | none (`border: 0`)                   |
 
 The widget is a single column. Do not squeeze it below 360px: the donate form and wallet controls wrap at that width.
 

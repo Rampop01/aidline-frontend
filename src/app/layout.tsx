@@ -11,24 +11,28 @@ import { api } from '@/lib/api';
 import { config } from '@/lib/config';
 import { FiatProvider } from '@/lib/fiat';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
+import { translate } from '@/i18n';
+import { getRequestLocale } from '@/i18n/server';
 
 import { newsreader, plexMono, plexSans } from './fonts';
 import './globals.css';
 
-export const metadata: Metadata = {
-  // Resolves relative canonical, Open Graph and image URLs against the site origin.
-  metadataBase: new URL(config.siteUrl),
-  title: {
-    default: 'Aidline: diaspora giving you can trace',
-    template: '%s · Aidline',
-  },
-  description:
-    'Diaspora communities fund relief and climate work back home. Donations are held in escrow and released milestone by milestone, only after an independent verifier confirms the work. Built on Stellar.',
-  manifest: '/manifest.webmanifest',
-  icons: {
-    apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return {
+    // Resolves relative canonical, Open Graph and image URLs against the site origin.
+    metadataBase: new URL(config.siteUrl),
+    title: {
+      default: translate(locale, 'meta.site.title'),
+      template: '%s · Aidline',
+    },
+    description: translate(locale, 'meta.site.description'),
+    manifest: '/manifest.webmanifest',
+    icons: {
+      apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+  };
+}
 
 /** Quiet site-wide notice when the indexer is behind; never blocks page render. */
 async function StaleNotice() {
@@ -49,10 +53,11 @@ async function StaleNotice() {
   );
 }
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default async function RootLayout({ children }: LayoutProps<'/'>) {
+  const locale = await getRequestLocale();
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} h-full`}
       suppressHydrationWarning
     >

@@ -15,7 +15,10 @@ export function useActivityStream(
   campaignId?: string,
 ) {
   const onMessageRef = useRef(onMessage);
-  onMessageRef.current = onMessage;
+
+  useEffect(() => {
+    onMessageRef.current = onMessage;
+  }, [onMessage]);
 
   useEffect(() => {
     let stopped = false;
@@ -74,10 +77,7 @@ export function useActivityStream(
 
           const separator = line.indexOf(':');
           const field = separator < 0 ? line : line.slice(0, separator);
-          const value =
-            separator < 0
-              ? ''
-              : line.slice(separator + 1).replace(/^ /, '');
+          const value = separator < 0 ? '' : line.slice(separator + 1).replace(/^ /, '');
           if (field === 'event') eventName = value;
           if (field === 'data') dataLines.push(value);
           if (field === 'id' && !value.includes('\0')) lastEventId = value;

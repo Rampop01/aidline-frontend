@@ -11,12 +11,7 @@ import { FieldError } from './FieldError';
 import { StoryPreview } from './StoryPreview';
 
 export type StoryField =
-  | 'title'
-  | 'summary'
-  | 'location'
-  | 'category'
-  | 'organizer'
-  | 'description';
+  'title' | 'summary' | 'location' | 'category' | 'organizer' | 'description';
 
 export function StoryFieldset({
   kind,

@@ -1,26 +1,47 @@
+import { T } from '@/components/i18n/T';
 import { Container } from '@/components/ui/Container';
 
 export default function CampaignsLoading() {
   return (
     <Container className="pt-12" aria-busy="true">
-      <p className="kicker">Campaigns</p>
-      <h1 className="mt-3 text-[2.75rem]">Every campaign, every payout, in the open</h1>
+      <p className="kicker">
+        <T k="nav.campaigns" />
+      </p>
+      <h1 className="mt-3 text-[2.75rem]">
+        <T k="campaignsLoading.heading" />
+      </h1>
 
       <div className="mt-10 flex flex-col gap-4 border-y border-rule py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-ink-muted">
-          <span>All</span>
-          <span>Emergency relief</span>
-          <span>Climate action</span>
+          <span>
+            <T k="campaignsLoading.all" />
+          </span>
+          <span>
+            <T k="campaignsLoading.emergency" />
+          </span>
+          <span>
+            <T k="campaignsLoading.climate" />
+          </span>
         </div>
         <div className="flex flex-wrap gap-2 text-sm text-ink-muted">
-          <span className="border border-rule px-3 py-1">Open</span>
-          <span className="border border-rule px-3 py-1">Fully released</span>
-          <span className="border border-rule px-3 py-1">Ended</span>
-          <span className="border border-rule px-3 py-1">Cancelled</span>
+          <span className="border border-rule px-3 py-1">
+            <T k="status.active" />
+          </span>
+          <span className="border border-rule px-3 py-1">
+            <T k="status.completed" />
+          </span>
+          <span className="border border-rule px-3 py-1">
+            <T k="status.expired" />
+          </span>
+          <span className="border border-rule px-3 py-1">
+            <T k="status.cancelled" />
+          </span>
         </div>
       </div>
 
-      <p className="figure mt-6 text-sm text-ink-muted">Loading campaigns…</p>
+      <p className="figure mt-6 text-sm text-ink-muted">
+        <T k="campaignsLoading.loadingProgress" />
+      </p>
 
       {/* Static placeholders matching CampaignCard without shimmer animation per DESIGN.md */}
       <div className="mt-6 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
@@ -46,7 +67,7 @@ export default function CampaignsLoading() {
       </div>
 
       <span className="sr-only" role="status">
-        Loading campaigns
+        <T k="campaignsLoading.loading" />
       </span>
     </Container>
   );

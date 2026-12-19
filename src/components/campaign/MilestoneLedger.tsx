@@ -1,3 +1,7 @@
+'use client';
+
+import { useI18n } from '@/components/i18n/I18nProvider';
+import { INTL_TAG } from '@/i18n';
 import type { CampaignDetail } from '@/lib/api';
 import { formatAmount, formatDate } from '@/lib/format';
 import { TxLink } from '@/components/ui/TxLink';
@@ -12,6 +16,7 @@ export function MilestoneLedger({
   campaign: CampaignDetail;
   verifierName: string | null;
 }) {
+  const { locale, t } = useI18n();
   const k = KIND[campaign.kind];
   const nextIndex = campaign.status === 'active' ? campaign.milestonesReleased : -1;
   const cumulative = campaign.milestones.reduce<bigint[]>(
@@ -48,7 +53,7 @@ export function MilestoneLedger({
           <div className="relative flex flex-col items-center">
             <span
               className="figure z-10 flex h-8 w-8 items-center justify-center border border-ink bg-paper text-[0.8125rem] font-medium text-ink"
-              title="Emergency fast-track advance"
+              title={t('ledger.advanceTitle')}
             >
               !
             </span>
@@ -57,21 +62,21 @@ export function MilestoneLedger({
           <div className="pt-1">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <p className="font-medium text-ink">
-                Emergency fast-track advance
-                <span className="kicker ml-3 text-ink-muted">Not verified first</span>
+                {t('ledger.advanceTitle')}
+                <span className="kicker ml-3 text-ink-muted">{t('ledger.advanceNotVerified')}</span>
               </p>
               <p className="figure text-ink">{formatAmount(advance.amount)}</p>
             </div>
             <p className="mt-2 max-w-prose text-[0.9375rem] text-ink-soft">
-              This payment was sent to the beneficiary before Milestone 1 was verified. Emergency
-              campaigns may draw a one-time advance of up to 20% of the goal without prior
-              verification.
+              {t('ledger.advanceBody')}
             </p>
             {(advance.releasedAt || advance.txHash) && (
               <p className="mt-2 text-[0.8125rem] text-ink-muted">
                 {advance.releasedAt
-                  ? `Released ${formatDate(advance.releasedAt)}`
-                  : 'Advance released'}
+                  ? t('ledger.releasedDate', {
+                      date: formatDate(advance.releasedAt, INTL_TAG[locale]),
+                    })
+                  : t('ledger.advanceReleased')}
                 {advance.releasedAt && advance.txHash && ' · '}
                 {advance.txHash && <TxLink hash={advance.txHash} />}
               </p>
@@ -104,19 +109,23 @@ export function MilestoneLedger({
             <div className="pt-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="font-medium text-ink">
-                  Milestone {m.index + 1}
-                  {isNext && <span className="kicker ml-3 text-ink">Next to verify</span>}
+                  {t('ledger.milestone', { number: m.index + 1 })}
+                  {isNext && <span className="kicker ml-3 text-ink">{t('ledger.next')}</span>}
                 </p>
                 <p className="figure text-ink">
                   {formatAmount(m.amount)}
                   <span className="ml-2 text-[0.75rem] text-ink-muted">
-                    cumulative {formatAmount(cumulative[m.index]!, { symbol: false })}
+                    {t('ledger.cumulative', {
+                      amount: formatAmount(cumulative[m.index]!, { symbol: false }),
+                    })}
                   </span>
                 </p>
               </div>
               {m.dueDate && (
                 <p className="mt-1 text-[0.8125rem] text-ink-muted">
-                  Due <span className="figure">{formatDate(m.dueDate)}</span>
+                  {t('ledger.due', {
+                    date: formatDate(m.dueDate, INTL_TAG[locale]),
+                  })}
                 </p>
               )}
 
@@ -137,7 +146,11 @@ export function MilestoneLedger({
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={f.thumbnailUrl ?? f.url}
-                                alt={`Proof photo ${i + 1} of ${image.length} for milestone ${m.index + 1}`}
+                                alt={t('ledger.proofPhoto', {
+                                  n: i + 1,
+                                  total: image.length,
+                                  milestone: m.index + 1,
+                                })}
                                 loading="lazy"
                                 className="h-24 w-36 border border-rule object-cover"
                               />
@@ -165,12 +178,14 @@ export function MilestoneLedger({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Evidence published by the verifier
+                        {t('ledger.evidence')}
                       </a>
                     )
                   )}
                   <p className="text-[0.8125rem] text-ink-muted">
-                    Released {formatDate(m.releasedAt)}
+                    {t('ledger.releasedDate', {
+                      date: formatDate(m.releasedAt, INTL_TAG[locale]),
+                    })}
                     {m.txHash && (
                       <>
                         {' · '}
@@ -180,7 +195,7 @@ export function MilestoneLedger({
                   </p>
                   {fee > 0n && (
                     <p className="text-[0.8125rem] text-ink-muted">
-                      Platform fee <span className="figure">{formatAmount(m.fee!)}</span>
+                      {t('ledger.platformFee', { amount: formatAmount(m.fee!) })}
                     </p>
                   )}
                 </div>
@@ -188,9 +203,9 @@ export function MilestoneLedger({
                 <p className="mt-2 text-[0.9375rem] text-ink-muted">
                   {campaign.status === 'active'
                     ? isCovered
-                      ? 'Covered by escrow. Awaiting verification.'
-                      : 'Escrow does not cover this milestone yet.'
-                    : 'Not released. Unspent funds can be reclaimed by donors.'}
+                      ? t('ledger.covered')
+                      : t('ledger.notCovered')
+                    : t('ledger.notReleased')}
                 </p>
               )}
             </div>

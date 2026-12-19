@@ -6,6 +6,8 @@ import { KIND } from '@/components/campaign/kind';
 import { Container } from '@/components/ui/Container';
 import { Notice } from '@/components/ui/Notice';
 import { TxLink } from '@/components/ui/TxLink';
+import { translate } from '@/i18n';
+import { getRequestLocale } from '@/i18n/server';
 import { api } from '@/lib/api';
 import { explorer } from '@/lib/config';
 import { formatAmount, formatDate, percent, shortAddress } from '@/lib/format';
@@ -14,8 +16,14 @@ import { safe } from '@/lib/safe';
 // #138: Generate a title with the donor address so tabs and shared links are distinguishable.
 export async function generateMetadata(props: PageProps<'/donors/[address]'>): Promise<Metadata> {
   const { address } = await props.params;
-  const label = address ? `${address.slice(0, 4)}…${address.slice(-4)}` : 'Unknown';
-  return { title: `Giving history of ${label}`, robots: { index: false } };
+  const locale = await getRequestLocale();
+  const label = address
+    ? `${address.slice(0, 4)}…${address.slice(-4)}`
+    : translate(locale, 'meta.donor.unknown');
+  return {
+    title: translate(locale, 'meta.donor.title', { address: label }),
+    robots: { index: false },
+  };
 }
 
 export default async function DonorPage(props: PageProps<'/donors/[address]'>) {

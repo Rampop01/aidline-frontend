@@ -6,6 +6,8 @@ import { ShareReceipt } from '@/components/receipt/ShareReceipt';
 import { Container } from '@/components/ui/Container';
 import { Notice } from '@/components/ui/Notice';
 import { TxLink } from '@/components/ui/TxLink';
+import { translate } from '@/i18n';
+import { getRequestLocale } from '@/i18n/server';
 import { api, ApiError, type DonationReceipt } from '@/lib/api';
 import { formatAmount, formatDate, shortAddress } from '@/lib/format';
 import { safe } from '@/lib/safe';
@@ -23,9 +25,10 @@ async function loadReceipt(txHash: string): Promise<DonationReceipt> {
 
 export async function generateMetadata(props: PageProps<'/receipts/[txHash]'>): Promise<Metadata> {
   const { txHash } = await props.params;
+  const locale = await getRequestLocale();
   return {
-    title: `Donation receipt ${shortAddress(txHash, 8)}`,
-    description: 'A shareable record of a donation made through Aidline.',
+    title: translate(locale, 'meta.receipt.title', { hash: shortAddress(txHash, 8) }),
+    description: translate(locale, 'meta.receipt.description'),
     alternates: { canonical: `/receipts/${txHash}` },
   };
 }

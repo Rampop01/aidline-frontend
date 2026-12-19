@@ -4,10 +4,15 @@ import Link from 'next/link';
 import { T } from '@/components/i18n/T';
 import { CreateCampaignForm } from '@/components/forms/CreateCampaignForm';
 import { Container } from '@/components/ui/Container';
+import { pageMetadata } from '@/i18n/metadata';
+import { getRequestLocale } from '@/i18n/server';
 import { api, type CampaignKind, type GdacsAlert } from '@/lib/api';
 import { safe } from '@/lib/safe';
 
-export const metadata: Metadata = { title: 'Start a campaign' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return pageMetadata(locale, 'meta.start.title');
+}
 
 export default async function StartPage(props: PageProps<'/start'>) {
   const [searchParams, verifiers, alerts, categories] = await Promise.all([

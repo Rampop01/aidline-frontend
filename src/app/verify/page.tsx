@@ -3,8 +3,13 @@ import type { Metadata } from 'next';
 import { T } from '@/components/i18n/T';
 import { Container } from '@/components/ui/Container';
 import { VerifierQueue } from '@/components/verifier/VerifierQueue';
+import { pageMetadata } from '@/i18n/metadata';
+import { getRequestLocale } from '@/i18n/server';
 
-export const metadata: Metadata = { title: 'Verifier queue', robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return { ...pageMetadata(locale, 'meta.verify.title'), robots: { index: false } };
+}
 
 export default function VerifyPage() {
   return (

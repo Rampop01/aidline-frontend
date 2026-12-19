@@ -6,36 +6,36 @@ Colours, fonts and dark mode live in [`src/app/globals.css`](../src/app/globals.
 
 Custom properties are defined on `:root` and remapped in `@theme inline` to Tailwind colour names (`--color-<name>` → `bg-<name>`, `text-<name>`, `border-<name>`, and so on).
 
-| CSS variable      | Light     | Dark      | Tailwind name        | Use                           |
-| ----------------- | --------- | --------- | -------------------- | ----------------------------- |
-| `--paper`         | `#F6F1E7` | `#14130F` | `paper`              | Page background               |
-| `--paper-raised`  | `#FBF8F1` | `#1C1B16` | `paper-raised`       | Panels, cards                 |
-| `--paper-sunk`    | `#EDE5D6` | `#0E0D0A` | `paper-sunk`         | Insets, input backgrounds     |
-| `--ink`           | `#1B1A17` | `#F1EBDD` | `ink`                | Primary text, primary buttons |
-| `--ink-soft`      | `#4A463F` | `#C9C1B0` | `ink-soft`           | Body copy                     |
-| `--ink-muted`     | `#7A7468` | `#8F8878` | `ink-muted`          | Captions, metadata            |
-| `--rule`          | `#D9CFBD` | `#2E2C25` | `rule`               | Hairlines and borders         |
-| `--relief`        | `#C4471D` | `#E2653A` | `relief`             | Emergency campaigns           |
-| `--relief-wash`   | `#F6DED2` | `#3A1F14` | `relief-wash`        | Emergency backgrounds         |
-| `--climate`       | `#1F5C3F` | `#5FA57F` | `climate`            | Climate campaigns             |
-| `--climate-wash`  | `#DCE8DF` | `#16291F` | `climate-wash`       | Climate backgrounds           |
-| `--danger`        | `#9F1D1D` | `#E26D6D` | `danger`             | Errors only                   |
+| CSS variable     | Light     | Dark      | Tailwind name  | Use                           |
+| ---------------- | --------- | --------- | -------------- | ----------------------------- |
+| `--paper`        | `#F6F1E7` | `#14130F` | `paper`        | Page background               |
+| `--paper-raised` | `#FBF8F1` | `#1C1B16` | `paper-raised` | Panels, cards                 |
+| `--paper-sunk`   | `#EDE5D6` | `#0E0D0A` | `paper-sunk`   | Insets, input backgrounds     |
+| `--ink`          | `#1B1A17` | `#F1EBDD` | `ink`          | Primary text, primary buttons |
+| `--ink-soft`     | `#4A463F` | `#C9C1B0` | `ink-soft`     | Body copy                     |
+| `--ink-muted`    | `#7A7468` | `#8F8878` | `ink-muted`    | Captions, metadata            |
+| `--rule`         | `#D9CFBD` | `#2E2C25` | `rule`         | Hairlines and borders         |
+| `--relief`       | `#C4471D` | `#E2653A` | `relief`       | Emergency campaigns           |
+| `--relief-wash`  | `#F6DED2` | `#3A1F14` | `relief-wash`  | Emergency backgrounds         |
+| `--climate`      | `#1F5C3F` | `#5FA57F` | `climate`      | Climate campaigns             |
+| `--climate-wash` | `#DCE8DF` | `#16291F` | `climate-wash` | Climate backgrounds           |
+| `--danger`       | `#9F1D1D` | `#E26D6D` | `danger`       | Errors only                   |
 
 `color-scheme` is set to `light` or `dark` so form controls and scrollbars follow the active theme.
 
 ## Font tokens
 
-| CSS variable   | Tailwind name | Stack                                              |
-| -------------- | ------------- | -------------------------------------------------- |
-| `--font-serif` | `font-serif`  | Newsreader, Georgia, serif                         |
-| `--font-sans`  | `font-sans`   | IBM Plex Sans, system-ui, sans-serif               |
-| `--font-mono`  | `font-mono`   | IBM Plex Mono, ui-monospace, monospace             |
+| CSS variable   | Tailwind name | Stack                                  |
+| -------------- | ------------- | -------------------------------------- |
+| `--font-serif` | `font-serif`  | Newsreader, Georgia, serif             |
+| `--font-sans`  | `font-sans`   | IBM Plex Sans, system-ui, sans-serif   |
+| `--font-mono`  | `font-mono`   | IBM Plex Mono, ui-monospace, monospace |
 
 ## Radius
 
-| CSS variable   | Tailwind name | Value |
-| -------------- | ------------- | ----- |
-| `--radius-xs`  | `rounded-xs`  | `2px` |
+| CSS variable  | Tailwind name | Value |
+| ------------- | ------------- | ----- |
+| `--radius-xs` | `rounded-xs`  | `2px` |
 
 ## Theme toggle
 

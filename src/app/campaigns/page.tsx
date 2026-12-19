@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import Form from 'next/form';
 import Link from 'next/link';
 
 import { CampaignCard } from '@/components/campaign/CampaignCard';
-import { T } from '@/components/i18n/T';
+import { CampaignSearchForm } from '@/components/campaigns/CampaignSearchForm';
+import { T, TPlural } from '@/components/i18n/T';
 import { Container } from '@/components/ui/Container';
 import { Notice } from '@/components/ui/Notice';
 import type { MessageKey } from '@/i18n';
+import { pageMetadata } from '@/i18n/metadata';
+import { getRequestLocale } from '@/i18n/server';
 import {
   api,
   type Campaign,
@@ -17,23 +19,28 @@ import {
 import { formatCategory } from '@/lib/format';
 import { safe } from '@/lib/safe';
 
-export const metadata: Metadata = {
-  title: 'Campaigns',
-  // Filtered views (?kind=…, ?category=…, ?sort=…) canonicalise to the list itself.
-  alternates: { canonical: '/campaigns' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return {
+    ...pageMetadata(locale, 'meta.campaigns.title', {
+      descriptionKey: 'meta.campaigns.description',
+    }),
+    // Filtered views (?kind=…, ?category=…, ?sort=…) canonicalise to the list itself.
+    alternates: { canonical: '/campaigns' },
+  };
+}
 
-const KINDS: { value?: CampaignKind; label: string }[] = [
-  { label: 'All' },
-  { value: 'emergency', label: 'Emergency relief' },
-  { value: 'climate', label: 'Climate action' },
+const KINDS: { value?: CampaignKind; labelKey: MessageKey }[] = [
+  { labelKey: 'campaigns.kind.all' },
+  { value: 'emergency', labelKey: 'campaigns.kind.emergency' },
+  { value: 'climate', labelKey: 'campaigns.kind.climate' },
 ];
 
-const STATUSES: { value?: CampaignStatus; label: string }[] = [
-  { value: 'active', label: 'Open' },
-  { value: 'completed', label: 'Fully released' },
-  { value: 'expired', label: 'Ended' },
-  { value: 'cancelled', label: 'Cancelled' },
+const STATUSES: { value?: CampaignStatus; labelKey: MessageKey }[] = [
+  { value: 'active', labelKey: 'status.active' },
+  { value: 'completed', labelKey: 'status.completed' },
+  { value: 'expired', labelKey: 'status.expired' },
+  { value: 'cancelled', labelKey: 'status.cancelled' },
 ];
 
 const SORTS: { value: CampaignSort; labelKey: MessageKey }[] = [
@@ -90,22 +97,35 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
   };
 
   const activeSort = sort ?? 'newest';
+  const searchHidden: Record<string, string> = {};
+  if (kind) searchHidden.kind = kind;
+  if (status !== 'active') searchHidden.status = status;
+  if (sort) searchHidden.sort = sort;
+  if (category) searchHidden.category = category;
+  const clearSearchHref = q ? href({ q: undefined, page: undefined }) : undefined;
 
   return (
     <Container className="pt-12">
-      <p className="kicker">Campaigns</p>
-      <h1 className="mt-3 text-[2.75rem]">Every campaign, every payout, in the open</h1>
+      <p className="kicker">
+        <T k="nav.campaigns" />
+      </p>
+      <h1 className="mt-3 text-[2.75rem]">
+        <T k="campaigns.title" />
+      </h1>
 
       <div className="mt-10 flex flex-col gap-4 border-y border-rule py-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-6">
             <nav
-              aria-label="Campaign type"
+              aria-labelledby="campaign-type-label"
               className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]"
             >
+              <span id="campaign-type-label" className="sr-only">
+                <T k="campaigns.typeLabel" />
+              </span>
               {KINDS.map((k) => (
                 <Link
-                  key={k.label}
+                  key={k.labelKey}
                   href={href({ kind: k.value, page: undefined })}
                   aria-current={kind === k.value ? 'page' : undefined}
                   className={
@@ -114,58 +134,40 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
                       : 'text-ink-soft hover:text-ink'
                   }
                 >
-                  {k.label}
+                  <T k={k.labelKey} />
                 </Link>
               ))}
             </nav>
-            <nav aria-label="Campaign status" className="flex flex-wrap gap-2 text-sm">
+            <nav aria-labelledby="campaign-status-label" className="flex flex-wrap gap-2 text-sm">
+              <span id="campaign-status-label" className="sr-only">
+                <T k="campaigns.statusLabel" />
+              </span>
               {STATUSES.map((s) => (
                 <Link
-                  key={s.label}
+                  key={s.value}
                   href={href({ status: s.value, page: undefined })}
                   aria-current={status === s.value ? 'page' : undefined}
                   className={`border px-3 py-1 ${status === s.value ? 'border-ink text-ink' : 'border-rule text-ink-soft hover:border-ink'}`}
                 >
-                  {s.label}
+                  <T k={s.labelKey} />
                 </Link>
               ))}
             </nav>
           </div>
 
-          <Form action="/campaigns" role="search" className="flex items-center gap-2">
-            <label htmlFor="campaign-search" className="sr-only">
-              Search campaigns
-            </label>
-            <input
-              id="campaign-search"
-              type="search"
-              name="q"
-              defaultValue={q ?? ''}
-              placeholder="Search campaigns…"
-              className="field h-9 w-full text-sm sm:w-64"
-            />
-            {kind && <input type="hidden" name="kind" value={kind} />}
-            {status && status !== 'active' && <input type="hidden" name="status" value={status} />}
-            {sort && <input type="hidden" name="sort" value={sort} />}
-            {category && <input type="hidden" name="category" value={category} />}
-            <button type="submit" className="btn btn-secondary h-9 px-3 text-sm">
-              Search
-            </button>
-            {q && (
-              <Link
-                href={href({ q: undefined, page: undefined })}
-                className="link text-sm whitespace-nowrap"
-              >
-                Clear
-              </Link>
-            )}
-          </Form>
+          <CampaignSearchForm q={q} hidden={searchHidden} clearHref={clearSearchHref} />
         </div>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <nav aria-label="Sort campaigns" className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="kicker">
+          <nav
+            aria-labelledby="campaign-sort-label"
+            className="flex flex-wrap items-center gap-2 text-sm"
+          >
+            <span id="campaign-sort-label" className="kicker">
               <T k="campaigns.sortLabel" />
+            </span>
+            <span className="sr-only">
+              <T k="campaigns.sortNavLabel" />
             </span>
             {SORTS.map((s) => (
               <Link
@@ -181,11 +183,14 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
 
           {categoryOptions.length > 0 && (
             <nav
-              aria-label="Campaign category"
+              aria-labelledby="campaign-category-label"
               className="flex flex-wrap items-center gap-2 text-sm"
             >
-              <span className="kicker">
+              <span id="campaign-category-label" className="kicker">
                 <T k="campaigns.categoryLabel" />
+              </span>
+              <span className="sr-only">
+                <T k="campaigns.categoryNavLabel" />
               </span>
               <Link
                 href={href({ category: undefined, page: undefined })}
@@ -211,13 +216,13 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
 
       {!result ? (
         <div className="mt-10">
-          <Notice title="Campaigns could not be loaded" tone="danger">
-            The Aidline API is not responding. Try again in a moment.
+          <Notice title={<T k="campaigns.loadErrorTitle" />} tone="danger">
+            <T k="campaigns.loadErrorBody" />
           </Notice>
         </div>
       ) : items.length === 0 ? (
         <p className="mt-12 text-ink-muted">
-          {q ? `No campaigns found for “${q}”.` : 'No campaigns match these filters.'}{' '}
+          {q ? <T k="campaigns.emptySearch" vars={{ q }} /> : <T k="campaigns.emptyFiltered" />}{' '}
           <Link
             href={
               q || category
@@ -226,14 +231,20 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
             }
             className="link"
           >
-            {q ? 'Clear search' : category ? 'Clear filter' : 'Start one'}
+            {q ? (
+              <T k="campaigns.clearSearch" />
+            ) : category ? (
+              <T k="campaigns.clearFilter" />
+            ) : (
+              <T k="campaigns.startOne" />
+            )}
           </Link>
           .
         </p>
       ) : (
         <>
           <p className="figure mt-6 text-sm text-ink-muted">
-            {total} campaign{total === 1 ? '' : 's'}
+            <TPlural base="campaigns.count" count={total} />
           </p>
           <div className="mt-6 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
             {items.map((c) => (
@@ -242,23 +253,26 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
           </div>
           {total > PAGE_SIZE && (
             <nav
-              aria-label="Pagination"
+              aria-labelledby="campaign-pagination-label"
               className="mt-14 flex items-center justify-between border-t border-rule pt-5 text-[0.9375rem]"
             >
+              <span id="campaign-pagination-label" className="sr-only">
+                <T k="campaigns.paginationLabel" />
+              </span>
               {page > 1 ? (
                 <Link className="link" href={href({ page: String(page - 1) })}>
-                  Newer
+                  <T k="campaigns.newer" />
                 </Link>
               ) : (
                 <span />
               )}
               {/* #137: Show page number and total */}
               <span className="text-ink-muted">
-                Page {page} of {Math.ceil(total / PAGE_SIZE)}
+                <T k="campaigns.pageOf" vars={{ page, total: Math.ceil(total / PAGE_SIZE) }} />
               </span>
               {page * PAGE_SIZE < total ? (
                 <Link className="link" href={href({ page: String(page + 1) })}>
-                  Older
+                  <T k="campaigns.older" />
                 </Link>
               ) : (
                 <span />

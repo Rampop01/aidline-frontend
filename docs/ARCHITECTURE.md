@@ -46,12 +46,12 @@ The contract is the source of truth, but pages render from the indexer. After a 
 
 ## Error handling
 
-| Layer          | Behaviour                                                                 |
-| -------------- | ------------------------------------------------------------------------- |
-| API reads      | `ApiError`; pages fall back to empty or unavailable states                |
-| Build / sign   | Message via `describeError`, attributed to the step that failed           |
+| Layer            | Behaviour                                                               |
+| ---------------- | ----------------------------------------------------------------------- |
+| API reads        | `ApiError`; pages fall back to empty or unavailable states              |
+| Build / sign     | Message via `describeError`, attributed to the step that failed         |
 | Submit / confirm | Network rejection or timeout message; hash shown when one exists        |
-| Contract       | Numeric error codes mapped through optional `contractErrors` in `useTx`   |
-| Render         | Route `error.tsx` screens with Try again and a useful next link          |
+| Contract         | Numeric error codes mapped through optional `contractErrors` in `useTx` |
+| Render           | Route `error.tsx` screens with Try again and a useful next link         |
 
 Funds are never at risk from a frontend failure: a failed signature is not submitted, and a confirmed transaction is final on chain regardless of what the UI shows.
